@@ -53,10 +53,10 @@
     </div>
 
     <div class="artists-actions">
-        <a href="{% url 'reviews:review_add' %}"
+        {% if user.is_authenticated %}<a href="{% url 'reviews:review_add' %}"
            class="btn btn-primary">
             + Add Review
-        </a>
+        </a>{% endif %}
     </div>
 
 </section>

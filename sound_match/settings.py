@@ -29,7 +29,12 @@ ALLOWED_HOSTS = []
 
 
 # Application definition
-PROJECT_APPS = ['artists','bookings','reviews', 'genres']
+PROJECT_APPS = ['artists','bookings','reviews', 'genres', 'accounts']
+
+AUTH_USER_MODEL = 'accounts.AppUser'
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'home'
 
 INSTALLED_APPS = [
     'django.contrib.admin',

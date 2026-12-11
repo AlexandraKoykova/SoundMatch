@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import (ListView,DetailView,CreateView)
 from .models import Genre
@@ -21,7 +22,7 @@ class GenreDetailView(DetailView):
 
         return context
 
-class GenreCreateView(CreateView):
+class GenreCreateView(LoginRequiredMixin, CreateView):
     model = Genre
     form_class = GenreForm
     template_name = 'genres/genre-form.html'

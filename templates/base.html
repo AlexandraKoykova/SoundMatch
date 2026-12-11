@@ -11,36 +11,15 @@
 </head>
 <body>
 
-<header class="navbar">
-    <a href="{% url 'artists:artist_list' %}" class="logo">
-        SOUND<span>MATCH</span>
-    </a>
-
-    <nav class="nav-links">
-        <a href="{% url 'artists:artist_list' %}">Artists</a>
-        <a href="{% url 'genres:genre_list' %}">Genres</a>
-        <a href="{% url 'bookings:booking_list' %}">Bookings</a>
-        <a href="{% url 'reviews:review_list' %}">Reviews</a>
-    </nav>
-
-    <a href="{% url 'bookings:booking_add' %}" class="btn btn-primary">
-        Book an Artist
-    </a>
-</header>
+{% include 'partials/navbar.html' %}
 
 <main>
+    {% for message in messages %}<p role="alert" class="form-card">{{ message }}</p>{% endfor %}
     {% block content %}
     {% endblock %}
 </main>
 
-<footer class="footer">
-    <div class="footer-logo">
-        SOUND<span>MATCH</span>
-    </div>
-
-    <p>Connecting artists with unforgettable events.</p>
-    <p>&copy; {% now "Y" %} SoundMatch. All rights reserved.</p>
-</footer>
+{% include 'partials/footer.html' %}
 
 </body>
 </html>

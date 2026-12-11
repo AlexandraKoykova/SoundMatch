@@ -1,4 +1,8 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
+from django.db.models.deletion import ProtectedError
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.views.generic import (ListView,DetailView,CreateView,UpdateView,DeleteView,)
 
 from .models import Artist
@@ -61,24 +65,31 @@ class ArtistDetailView(DetailView):
     context_object_name = 'artist'
 
 
-class ArtistCreateView(CreateView):
+class ArtistCreateView(LoginRequiredMixin, CreateView):
     model = Artist
     form_class = ArtistForm
     template_name = 'artists/artist-form.html'
     success_url = reverse_lazy('artists:artist_list')
 
 
-class ArtistUpdateView(UpdateView):
+class ArtistUpdateView(LoginRequiredMixin, UpdateView):
     model = Artist
     form_class = ArtistForm
     template_name = 'artists/artist-form.html'
     success_url = reverse_lazy('artists:artist_list')
 
 
-class ArtistDeleteView(DeleteView):
+class ArtistDeleteView(LoginRequiredMixin, DeleteView):
     model = Artist
     template_name = 'artists/artist-confirm-delete.html'
     success_url = reverse_lazy('artists:artist_list')
+
+    def form_valid(self, form):
+        try:
+            return super().form_valid(form)
+        except ProtectedError:
+            messages.error(self.request, 'This artist cannot be deleted while bookings exist.')
+            return redirect('artists:artist_detail', pk=self.object.pk)
 from django.shortcuts import render
 
 # Create your views here.
