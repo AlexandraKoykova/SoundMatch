@@ -47,7 +47,7 @@
     </div>
 
     <div class="artists-actions">
-        {% if user.is_authenticated %}<a href="{% url 'genres:genre_add' %}"
+        {% if perms.genres.add_genre %}<a href="{% url 'genres:genre_add' %}"
            class="btn btn-primary">
             + Add New Genre
         </a>{% endif %}

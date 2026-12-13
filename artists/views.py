@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.urls import reverse_lazy
 from django.db.models.deletion import ProtectedError
 from django.contrib import messages
@@ -65,21 +65,37 @@ class ArtistDetailView(DetailView):
     context_object_name = 'artist'
 
 
-class ArtistCreateView(LoginRequiredMixin, CreateView):
+class ArtistCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    permission_required = "artists.add_artist"
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
     model = Artist
     form_class = ArtistForm
     template_name = 'artists/artist-form.html'
     success_url = reverse_lazy('artists:artist_list')
 
 
-class ArtistUpdateView(LoginRequiredMixin, UpdateView):
+class ArtistUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    permission_required = "artists.change_artist"
+
+    def get_queryset(self):
+        return super().get_queryset().filter(owner=self.request.user)
+
     model = Artist
     form_class = ArtistForm
     template_name = 'artists/artist-form.html'
     success_url = reverse_lazy('artists:artist_list')
 
 
-class ArtistDeleteView(LoginRequiredMixin, DeleteView):
+class ArtistDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    permission_required = "artists.delete_artist"
+
+    def get_queryset(self):
+        return super().get_queryset().filter(owner=self.request.user)
+
     model = Artist
     template_name = 'artists/artist-confirm-delete.html'
     success_url = reverse_lazy('artists:artist_list')

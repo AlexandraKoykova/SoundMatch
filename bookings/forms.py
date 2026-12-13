@@ -67,9 +67,9 @@ class BookingForm(forms.ModelForm):
         return event_date
 
 class BookingUpdateForm(BookingForm):
-    class Meta(BookingForm.Meta):
-        fields = BookingForm.Meta.fields + ['status']
-        widgets = {
-            **BookingForm.Meta.widgets,
-            'client_name': forms.TextInput(attrs={'readonly': True}),
-        }
+    pass
+
+class BookingStatusForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = ['status']

@@ -1,40 +1,57 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django import forms
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.db.models import Q
 from django.urls import reverse_lazy
-from django.views.generic import (ListView,DetailView,CreateView,UpdateView,DeleteView,)
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from .models import Booking
-from .forms import BookingForm,BookingUpdateForm
+from .forms import BookingForm, BookingUpdateForm, BookingStatusForm
 
+class BookingAccessMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    permission_required = 'bookings.view_booking'
 
-class BookingListView(LoginRequiredMixin, ListView):
+    def get_queryset(self):
+        return super().get_queryset().filter(Q(client=self.request.user) | Q(artist__owner=self.request.user))
+
+class BookingListView(BookingAccessMixin, ListView):
     model = Booking
     template_name = 'bookings/bookings-list.html'
     context_object_name = 'bookings'
     ordering = ['-event_date']
 
-class BookingDetailView(LoginRequiredMixin, DetailView):
+class BookingDetailView(BookingAccessMixin, DetailView):
     model = Booking
     template_name = 'bookings/booking-detail.html'
     context_object_name = 'booking'
 
-class BookingCreateView(LoginRequiredMixin, CreateView):
+class BookingCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    permission_required = 'bookings.add_booking'
     model = Booking
     form_class = BookingForm
     template_name = 'bookings/booking-form.html'
     success_url = reverse_lazy('bookings:booking_list')
 
-class BookingUpdateView(LoginRequiredMixin, UpdateView):
+    def form_valid(self, form):
+        form.instance.client = self.request.user
+        return super().form_valid(form)
+
+class BookingUpdateView(BookingAccessMixin, UpdateView):
+    permission_required = 'bookings.change_booking'
     model = Booking
-    form_class = BookingUpdateForm
     template_name = 'bookings/booking-edit.html'
     success_url = reverse_lazy('bookings:booking_list')
 
-class BookingDeleteView(LoginRequiredMixin, DeleteView):
+    def get_queryset(self):
+        return super().get_queryset().filter(Q(client=self.request.user, status=Booking.StatusChoices.PENDING) | Q(artist__owner=self.request.user))
+
+    def get_form_class(self):
+        if self.object.artist.owner_id == self.request.user.pk:
+            return BookingStatusForm
+        return BookingUpdateForm
+
+class BookingDeleteView(BookingAccessMixin, DeleteView):
+    permission_required = 'bookings.delete_booking'
     model = Booking
     template_name = 'bookings/booking-confirm-delete.html'
     success_url = reverse_lazy('bookings:booking_list')
 
-
-from django.shortcuts import render
-
-# Create your views here.
+    def get_queryset(self):
+        return super().get_queryset().filter(client=self.request.user, status=Booking.StatusChoices.PENDING)

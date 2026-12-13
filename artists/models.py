@@ -1,7 +1,10 @@
+from django.conf import settings
 from django.db import models
 
 
 class Artist(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="owned_artists")
+
     stage_name = models.CharField(
         max_length=100,
         unique=True,
@@ -39,6 +42,7 @@ class Artist(models.Model):
         return self.stage_name
 
 
+from django.conf import settings
 from django.db import models
 
 # Create your models here.

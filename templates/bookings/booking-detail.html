@@ -74,15 +74,15 @@
 
         <div class="booking-detail-footer">
 
-            <a href="{% url 'bookings:booking_edit' booking.pk %}"
+            {% if booking.artist.owner == user or booking.client == user and booking.status == "pending" %}<a href="{% url 'bookings:booking_edit' booking.pk %}"
                class="btn btn-primary">
                 Edit Booking
-            </a>
+            </a>{% endif %}
 
-            <a href="{% url 'bookings:booking_delete' booking.pk %}"
+            {% if booking.client == user and booking.status == "pending" %}<a href="{% url 'bookings:booking_delete' booking.pk %}"
                class="btn btn-danger">
                 Delete Booking
-            </a>
+            </a>{% endif %}
 
             <a href="{% url 'bookings:booking_list' %}"
                class="btn btn-secondary">

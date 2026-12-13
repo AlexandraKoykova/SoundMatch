@@ -209,7 +209,7 @@
 
     <div class="artists-actions">
 
-        {% if user.is_authenticated %}<a
+        {% if perms.artists.add_artist %}<a
             href="{% url 'artists:artist_add' %}"
             class="btn btn-primary"
         >

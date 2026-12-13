@@ -17,7 +17,7 @@
         {% endif %}
     </nav>
 
-    {% if user.is_authenticated %}
+    {% if perms.bookings.add_booking %}
     <a href="{% url 'bookings:booking_add' %}" class="btn btn-primary">
         Book an Artist
     </a>

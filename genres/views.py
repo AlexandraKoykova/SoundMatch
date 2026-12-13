@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import (ListView,DetailView,CreateView)
 from .models import Genre
@@ -22,7 +22,8 @@ class GenreDetailView(DetailView):
 
         return context
 
-class GenreCreateView(LoginRequiredMixin, CreateView):
+class GenreCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    permission_required = "genres.add_genre"
     model = Genre
     form_class = GenreForm
     template_name = 'genres/genre-form.html'

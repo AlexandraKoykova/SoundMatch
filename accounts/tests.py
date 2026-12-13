@@ -9,7 +9,7 @@ class AccountTests(TestCase):
 
     def test_registration(self):
         response = self.client.post(reverse('accounts:register'), {
-            'username': 'newclient', 'email': 'client@example.com', 'city': 'Sofia',
+            'role': 'Clients', 'username': 'newclient', 'email': 'client@example.com', 'city': 'Sofia',
             'password1': 'UniquePass!893', 'password2': 'UniquePass!893',
         })
         self.assertRedirects(response, reverse('accounts:login'))
