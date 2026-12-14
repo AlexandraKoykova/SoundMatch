@@ -2,7 +2,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.urls import reverse_lazy
 from django.db.models.deletion import ProtectedError
 from django.contrib import messages
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
+from django.views import View
 from django.views.generic import (ListView,DetailView,CreateView,UpdateView,DeleteView,)
 
 from .models import Artist
@@ -64,6 +65,12 @@ class ArtistDetailView(DetailView):
     template_name = 'artists/artist-detail.html'
     context_object_name = 'artist'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_favorite'] = (self.request.user.is_authenticated and
+                                  self.object.favorited_by.filter(pk=self.request.user.pk).exists())
+        return context
+
 
 class ArtistCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = "artists.add_artist"
@@ -109,3 +116,24 @@ class ArtistDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
 from django.shortcuts import render
 
 # Create your views here.
+
+
+class FavoriteArtistsView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    permission_required = 'bookings.add_booking'
+    template_name = 'artists/favorites.html'
+    context_object_name = 'artists'
+
+    def get_queryset(self):
+        return self.request.user.favorite_artists.order_by('stage_name')
+
+
+class FavoriteArtistView(LoginRequiredMixin, PermissionRequiredMixin, View):
+    permission_required = 'bookings.add_booking'
+
+    def post(self, request, pk):
+        artist = get_object_or_404(Artist, pk=pk)
+        if request.POST.get('action') == 'remove':
+            artist.favorited_by.remove(request.user)
+        elif request.POST.get('action') == 'add':
+            artist.favorited_by.add(request.user)
+        return redirect('artists:artist_detail', pk=pk)

@@ -67,9 +67,16 @@ class BookingForm(forms.ModelForm):
         return event_date
 
 class BookingUpdateForm(BookingForm):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["artist"].disabled = True
 
 class BookingStatusForm(forms.ModelForm):
     class Meta:
         model = Booking
-        fields = ['status']
+        fields = ['artist', 'status']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['artist'].disabled = True
+

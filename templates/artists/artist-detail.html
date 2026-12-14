@@ -74,6 +74,14 @@
         </div>
 
         <div class="detail-actions">
+            {% if perms.bookings.add_booking %}
+                <form method="post" action="{% url 'artists:favorite' artist.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-secondary" type="submit" name="action" value="{% if is_favorite %}remove{% else %}add{% endif %}">
+                        {% if is_favorite %}♥ Remove from favorites{% else %}♡ Add to favorites{% endif %}
+                    </button>
+                </form>
+            {% endif %}
 
             {% if artist.is_available %}
                 {% if perms.bookings.add_booking %}<a

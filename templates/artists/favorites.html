@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Favorites | SoundMatch{% endblock %}
+{% block content %}
+<section class="artists-section">
+    <div class="section-header"><h1>Your <span>Favorites</span></h1></div>
+    {% for artist in artists %}
+        <div class="form-card">
+            <h2>{{ artist.stage_name }}</h2>
+            <p>{{ artist.city }} · €{{ artist.booking_price }}</p>
+            <a class="btn btn-secondary" href="{% url 'artists:artist_detail' artist.pk %}">View artist</a>
+        </div>
+    {% empty %}
+        <p>You have not saved any artists yet.</p>
+    {% endfor %}
+    <a class="btn btn-primary" href="{% url 'artists:artist_list' %}">Explore artists</a>
+</section>
+{% endblock %}

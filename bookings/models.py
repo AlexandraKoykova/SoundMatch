@@ -55,9 +55,7 @@ class Booking(models.Model):
         super().clean()
 
         if self.event_date and self.event_date < timezone.localdate():
-            raise ValidationError({
-                'event_date': 'The event date cannot be in the past.'
-            })
+            raise ValidationError('The event date cannot be in the past.')
 
         if (
                 self.artist_id

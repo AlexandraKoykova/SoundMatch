@@ -6,6 +6,7 @@
     <nav class="nav-links">
         <a href="{% url 'home' %}">Home</a>
         <a href="{% url 'artists:artist_list' %}">Artists</a>
+        {% if perms.bookings.add_booking %}<a href="{% url 'artists:favorites' %}">Favorites</a>{% endif %}
         <a href="{% url 'genres:genre_list' %}">Genres</a>
         {% if user.is_authenticated %}<a href="{% url 'bookings:booking_list' %}">Bookings</a>{% endif %}
         <a href="{% url 'reviews:review_list' %}">Reviews</a>
