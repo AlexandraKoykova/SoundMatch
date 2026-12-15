@@ -4,7 +4,7 @@ from django.dispatch import receiver
 
 ROLE_PERMISSIONS = {
     'Artists': ['add_artist', 'change_artist', 'delete_artist', 'view_booking', 'change_booking'],
-    'Clients': ['add_booking', 'change_booking', 'delete_booking', 'view_booking', 'add_review'],
+    'Clients': ['add_booking', 'change_booking', 'delete_booking', 'view_booking', 'add_review', 'change_review', 'delete_review'],
 }
 
 @receiver(post_migrate)

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Delete Review | SoundMatch{% endblock %}
+{% block content %}
+<section class="form-section">
+    <div class="form-header"><h1>Delete <span>Review</span></h1><p>This action cannot be undone.</p></div>
+    <div class="form-card">
+        <p>Delete your review for {{ review.artist.stage_name }}?</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button class="btn btn-danger" type="submit">Yes, Delete Review</button>
+                <a class="btn btn-secondary" href="{% url 'reviews:review_detail' review.pk %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

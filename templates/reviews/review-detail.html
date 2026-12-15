@@ -63,6 +63,10 @@
         </div>
 
         <div class="booking-detail-footer">
+            {% if request.user.is_authenticated and review.author_id == request.user.pk %}
+                {% if perms.reviews.change_review %}<a class="btn btn-primary" href="{% url 'reviews:review_edit' review.pk %}">Edit Review</a>{% endif %}
+                {% if perms.reviews.delete_review %}<a class="btn btn-danger" href="{% url 'reviews:review_delete' review.pk %}">Delete Review</a>{% endif %}
+            {% endif %}
 
             <a href="{% url 'artists:artist_detail' review.artist.pk %}"
                class="btn btn-primary">

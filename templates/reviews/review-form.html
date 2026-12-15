@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Add Review | SoundMatch{% endblock %}
+{% block title %}{% if object %}Edit Review{% else %}Add Review{% endif %} | SoundMatch{% endblock %}
 
 {% block content %}
 
@@ -8,7 +8,7 @@
 
     <div class="form-header">
         <span class="section-label">SHARE YOUR EXPERIENCE</span>
-        <h1>Leave a <span>Review</span></h1>
+        <h1>{% if object %}Edit{% else %}Leave a{% endif %} <span>Review</span></h1>
         <p>Tell us about your experience with an artist.</p>
     </div>
 
@@ -45,7 +45,7 @@
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
-                    Submit Review
+                    {% if object %}Save Changes{% else %}Submit Review{% endif %}
                 </button>
 
                 <a href="{% url 'reviews:review_list' %}"
