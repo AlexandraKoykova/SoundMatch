@@ -81,3 +81,31 @@ from django.conf import settings
 from django.db import models
 
 # Create your models here.
+
+
+class BookingNotification(models.Model):
+    """Persistent queue for booking acknowledgment emails."""
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        PROCESSING = 'processing', 'Processing'
+        SENT = 'sent', 'Sent'
+        FAILED = 'failed', 'Failed'
+
+    booking = models.OneToOneField(
+        Booking, on_delete=models.CASCADE, related_name='notification'
+    )
+    status = models.CharField(max_length=12, choices=Status.choices,
+                              default=Status.PENDING)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    available_at = models.DateTimeField(default=timezone.now)
+    claimed_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['available_at', 'pk']
+        indexes = [models.Index(fields=['status', 'available_at'])]
+
+    def __str__(self):
+        return f'Booking #{self.booking_id}: {self.get_status_display()}'

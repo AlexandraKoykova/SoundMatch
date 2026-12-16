@@ -1,8 +1,9 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from .models import Booking
+from .models import Booking, BookingNotification
 from .forms import BookingForm, BookingUpdateForm, BookingStatusForm
 
 class BookingAccessMixin(LoginRequiredMixin, PermissionRequiredMixin):
@@ -29,9 +30,12 @@ class BookingCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView)
     template_name = 'bookings/booking-form.html'
     success_url = reverse_lazy('bookings:booking_list')
 
+    @transaction.atomic
     def form_valid(self, form):
         form.instance.client = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        BookingNotification.objects.get_or_create(booking=self.object)
+        return response
 
 class BookingUpdateView(BookingAccessMixin, UpdateView):
     permission_required = 'bookings.change_booking'

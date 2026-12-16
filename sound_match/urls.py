@@ -14,6 +14,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('artists/', include('artists.urls')),
+    path('api/', include('artists.api_urls')),
     path('bookings/', include('bookings.urls')),
     path('genres/', include('genres.urls')),
     path('reviews/', include('reviews.urls')),

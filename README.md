@@ -276,3 +276,51 @@ GitHub: https://github.com/AlexandraKoykova
 ---
 
 *SoundMatch — Find your beat.*
+
+## REST API
+
+The read-only Django REST Framework API exposes public artist information and
+does not return account ownership, real names, booking contact details or other
+users' favorites.
+
+| Method | URL | Access |
+| --- | --- | --- |
+| GET | /api/artists/ | Public |
+| GET | /api/artists/<id>/ | Public |
+| GET | /api/favorites/ | Authenticated clients (own favorites only) |
+
+Lists support pagination, search by name, city or genre, ordering by stage name
+or booking price, and filtering by availability. For example:
+`/api/artists/?available=true&search=Pop&ordering=booking_price`.
+The API returns JSON or a browsable DRF interface.
+
+## Asynchronous booking notifications
+
+When a valid booking is submitted, a notification entry is created in the same
+database transaction as the booking. Email delivery is handled by a separate
+worker rather than inside the HTTP request. This persistent database-backed
+queue supports retries and recovery of expired claims.
+
+After migrations, start the worker in a second terminal alongside the server:
+
+```bash
+python manage.py process_booking_notifications
+```
+
+For a one-off demonstration that processes ready jobs and exits:
+
+```bash
+python manage.py process_booking_notifications --once
+```
+
+The default local mailer prints email messages in the worker terminal (it does
+not deliver real emails). The booking still works when the worker is stopped;
+pending jobs are processed when it starts again. Failed jobs retry up to three
+attempts, with increasing delays. Staff can inspect the status in Django admin.
+Use a single worker process for SQLite development. In production, run a
+separate worker using the same database and configure a real mailer through
+environment variables. SMTP may deliver duplicate messages if a worker crashes
+after sending but before recording completion.
+
+Run `python manage.py test` to exercise API permissions, booking queue creation,
+worker delivery, retries and the previous application functionality.
