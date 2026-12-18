@@ -1,246 +1,320 @@
 # SoundMatch – Smart Artist Booking Platform
 
-SoundMatch is an original Django web application for discovering musical artists,
-exploring genres, submitting booking requests and sharing reviews. It is the
-Advanced continuation of Alexandra Koykova's Django project.
+SoundMatch is a Django web application for discovering musical artists,
+exploring genres, making booking requests and sharing reviews.
 
-> Educational demonstration: the supplied artist profiles, images and prices
-> are sample catalog data. They are not verified offers, and the platform does
-> not take payments or make real-world reservations.
+Developed by Alexandra Koykova for the SoftUni Django Advanced course.
+
+## Live Application
+
+- [Live Website](https://soundmatch-e3i4.onrender.com/)
+- [REST API](https://soundmatch-e3i4.onrender.com/api/artists/)
+- [GitHub Repository](https://github.com/AlexandraKoykova/SoundMatch)
+
+The application is deployed on Render using PostgreSQL.
 
 ## Features
 
-- Public home page, artist catalog, search, genre and price filtering, artist
-  details, genres, reviews and a paginated read-only REST API.
-- Custom user model, registration, login and POST-only logout.
-- Private account page, personal favorites, booking management and review
-  management. No public endpoint exposes booking contacts or other users' favorites.
-- Two permission groups: **Artists** manage their own artist profiles and
-  requests for those profiles; **Clients** submit bookings, manage their own
-  pending requests, save favorites and manage their own reviews.
-- Booking states: pending, confirmed and rejected. Unavailable artists cannot
-  receive new requests. A database constraint prevents two confirmed bookings
-  for the same artist on the same day. Existing bookings protect artists from
-  deletion, with a friendly error instead of a server error.
-- Validation in models/forms, disabled artist fields in booking edit/status
-  forms, confirmation pages for deletion, custom template filter, reusable
-  navigation and footer, responsive CSS and custom 403/404/500 pages.
-- A persistent asynchronous booking acknowledgment queue, separate worker,
-  retries with backoff and an administration view for notification state.
-- SQLite by default, PostgreSQL support, production security settings and
-  cloud deployment configuration.
+- User registration, login and logout
+- Custom user model
+- Artist and Client roles with different permissions
+- Artist, Booking and Review CRUD operations
+- Artist search, filtering and sorting
+- Favorite artists
+- Booking approval and rejection
+- Ownership-based permissions
+- Form and model validation
+- REST API using Django REST Framework
+- Asynchronous booking notifications
+- Custom 403, 404 and 500 pages
+- Responsive design
+- PostgreSQL database support
+- Cloud deployment
+- Automated tests
 
-## Local setup (Windows PowerShell)
+## Technologies
 
-Use Python 3.12 or newer supported by Django 6.1. The repository root is the
-directory **containing `manage.py`**. Open a terminal there.
+- Python
+- Django
+- Django REST Framework
+- PostgreSQL
+- SQLite
+- HTML and CSS
+- Gunicorn
+- WhiteNoise
+- Git and GitHub
+- Render
+
+## Local Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/AlexandraKoykova/SoundMatch.git
+cd SoundMatch
+```
+
+Create and activate a virtual environment:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies and apply migrations:
+
+```powershell
 python -m pip install -r requirements.txt
 python manage.py migrate
+```
+
+Load sample data:
+
+```powershell
 python manage.py seed_demo
+```
+
+Start the server:
+
+```powershell
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>. The root URL must display the landing page.
-The development configuration works without a `.env` file, credentials or a
-separate database server. The first migration creates several genres; the optional
-`seed_demo` command loads six example artists without overwriting existing ones.
-Do not use the example profiles for actual transactions.
+Open http://127.0.0.1:8000/
 
-To access the Django admin, create your own account:
+## User Roles
+
+### Client
+
+- Browse and search artists
+- Add artists to favorites
+- Create booking requests
+- Edit or delete pending bookings
+- View booking status
+- Create, edit and delete personal reviews
+
+### Artist
+
+- Create and manage owned artist profiles
+- View booking requests for owned profiles
+- Confirm or reject bookings
+
+### Administrator
+
+- Manage users and artist profiles
+- Manage bookings and notification records
+- Assign owners to artist profiles
+
+To create an administrator:
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-Then visit <http://127.0.0.1:8000/admin/>. No fixed accounts or passwords are
-included in the project.
+Admin panel: http://127.0.0.1:8000/admin/
 
-### Try the workflow
+## Demonstration Workflow
 
-1. Register an account with the Artist role, log in, select **Artists**, and
-   create a profile with one or more genres. The profile belongs to that account.
-2. Log out and register a different account with the Client role.
-3. Find the profile, add it to Favorites, and submit a future booking.
-4. Sign in as its artist owner, open Bookings, and confirm or reject it.
-5. Sign in as the client to see the new status, leave a review and edit/delete
-   your own review. A second client cannot view or modify your private bookings.
-6. In the admin page, inspect Booking notifications or run the worker below.
+1. Register an account with the Artist role.
+2. Create an artist profile.
+3. Log out and register a different account with the Client role.
+4. Find the newly created artist and add it to Favorites.
+5. Submit a booking request.
+6. Log in with the Artist account.
+7. Open Bookings and confirm or reject the request.
+8. Log in with the Client account to view the updated status.
+9. Create, edit or delete a review.
 
-## Background notification worker
+The preloaded artists are demonstration profiles. They do not have
+associated owner accounts by default. To test the complete booking
+workflow, create a new artist profile using an Artist account.
 
-A booking is saved together with its queue entry inside a transaction. The
-HTTP response does not send an email. Run a second terminal at the project
-root with the same environment:
+No predefined accounts or passwords are required.
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-python manage.py process_booking_notifications
-```
+## Booking Management
 
-To drain all currently ready jobs and exit, use
-`python manage.py process_booking_notifications --once`.
+Bookings have three possible statuses:
 
-The database-backed queue atomically claims jobs, retries failed deliveries up
-to three attempts, and recovers expired claims. There is one notification per
-booking. Simulated and sent are distinct states. In local development the
-console mailer prints the example acknowledgment; in a deployed demo without
-email credentials the demo mailer records a simulated result without exposing
-contact data in logs. Neither mode sends a real email. Configure SMTP or Resend
-HTTPS to send actual messages. Network failures are retried; as with many task
-queues, a crash after a provider accepts an email but before the database marks
-it sent can result in duplicate delivery.
+- Pending
+- Confirmed
+- Rejected
 
-## Environment variables
+Only the owner of the artist profile can confirm or reject its bookings.
+Clients can manage their own pending bookings.
 
-Copy `.env.example` to `.env` only if you want to configure settings locally.
-Never commit `.env` or credentials.
+Database constraints prevent multiple confirmed bookings for the same
+artist on the same date.
 
-```powershell
-Copy-Item .env.example .env
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
-
-Put the generated value in `SECRET_KEY` in your local file. Without one and
-with DEBUG enabled, a random temporary key is generated; restarts may
-invalidate existing login sessions. Production requires a secret.
-
-| Variable | Local default / purpose |
-| --- | --- |
-| DEBUG | True locally; set False on a public host |
-| SECRET_KEY | Random temporary development value; required in production |
-| ALLOWED_HOSTS | localhost,127.0.0.1,[::1]; specify deployed hostname if not on Render |
-| CSRF_TRUSTED_ORIGINS | Comma-separated HTTPS origins, e.g. https://your-app.example |
-| DATABASE_URL | SQLite if empty; PostgreSQL connection URL otherwise |
-| MEDIA_ROOT | `media/` by default; absolute persistent disk path if configured |
-| DEFAULT_FROM_EMAIL | Example address; use a verified sender for real delivery |
-| SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD | Optional SMTP credentials |
-| SMTP_USE_TLS, SMTP_USE_SSL | True/False; mutually exclusive |
-| RESEND_API_KEY | Optional HTTPS email provider credential (takes priority over SMTP) |
-| TRUST_PROXY_HTTPS | False by default; enable only behind a trusted HTTPS proxy |
-| SEED_DEMO | Set True to seed the catalog when the cloud process starts |
-
-### PostgreSQL locally (optional)
-
-Create an empty PostgreSQL database and user, and set this in your private
-`.env` file:
-
-```dotenv
-DATABASE_URL=postgresql://YOUR_USER:YOUR_PASSWORD@localhost:5432/soundmatch
-```
-
-Use URL-encoded credentials if they contain special characters. Run
-`python manage.py migrate` and `python manage.py seed_demo`. The app uses Django's
-ORM with parameterized database queries. The production blueprint below supplies
-the database URL from its managed PostgreSQL instance.
+Artists with existing bookings cannot be deleted.
 
 ## REST API
 
-API endpoints do not take up space in the main user navigation. They are
-documented here and can be called from a browser or API client.
+The application provides a read-only REST API.
 
-| Method and URL | Access / purpose |
+| Endpoint | Description |
 | --- | --- |
-| GET `/api/artists/` | Public paginated artist catalog |
-| GET `/api/artists/<id>/` | Public single artist |
-| GET `/api/favorites/` | Authenticated Client, only their favorites |
+| `/api/artists/` | Public artist list |
+| `/api/artists/<id>/` | Artist details |
+| `/api/favorites/` | Authenticated client's favorite artists |
 
-The list supports `?search=Pop`, `?available=true`,
-`?ordering=-booking_price` and `?page=2`. Serializers expose public artist
-information, not internal ownership identifiers or real names. Write operations
-are handled by the protected HTML forms; the API is deliberately read-only.
+Example filtering and ordering:
 
-## Deploy on Render
+```text
+/api/artists/?search=Pop
+/api/artists/?available=true
+/api/artists/?ordering=-booking_price
+```
 
-The included `render.yaml` describes a Python web service and managed PostgreSQL
-database. It is configured for a small free educational demonstration. Review
-plan availability and costs in the dashboard before accepting the Blueprint.
+Public API serializers do not expose private booking information.
 
-1. Make sure the final commit is pushed to the public GitHub repository
-   (with `manage.py` and `render.yaml` at the repository root).
-2. Sign in at <https://dashboard.render.com/> and connect GitHub.
-3. Select **New → Blueprint**, select the SoundMatch repository and ensure the
-   branch is `main`. Review the detected web service and database, then deploy.
-4. Render installs dependencies and collects static assets. On startup,
-   `start_server.py` migrates the database, optionally seeds the demo catalog
-   and starts Gunicorn plus a separate queue-worker process. Render provides
-   the public hostname and port, generates the secret key and connects PostgreSQL.
-5. Wait for the deployment to become live, open the assigned HTTPS URL, and
-   test the landing page, images, registration, permissions, booking,
-   notification and API before submitting the URL.
+## Asynchronous Notifications
 
-Render documentation: <https://render.com/docs/deploy-django> and
-<https://render.com/docs/free>.
+Booking notifications are processed by a separate background worker
+using a persistent database-backed queue.
 
-**Demo hosting limitations:** free web instances may sleep, have ephemeral local
-files, and free PostgreSQL databases have a limited lifetime; check the current
-dashboard information and ensure the app remains available for evaluation.
-Bundled demo pictures are included in Git. New uploaded pictures on a free
-instance can be lost when it restarts/redeploys. For durable uploads, upgrade to
-a plan supporting a persistent disk, mount it (for example at `/var/data`)
-and set `MEDIA_ROOT=/var/data/media`. The seed command copies bundled pictures
-to the configured storage where needed. Static assets are collected and served
-by WhiteNoise; public artist images are served by a restricted image-only Django
-view. For substantial traffic use dedicated object storage/CDN.
-
-Free Render web services block common SMTP ports. To enable actual email on
-free hosting, set a private `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` to a
-sender verified with Resend. The included HTTPS mailer supports the booking
-acknowledgments. Paid hosts that support SMTP may instead set the SMTP
-variables. No provider account or sender verification is bundled. Never keep
-production secrets in Git. Use test contact details on the demo.
-
-For a larger deployment, use distinct web and worker services with the same
-database: `gunicorn sound_match.wsgi:application` and
-`python manage.py process_booking_notifications`.
-
-## Tests
+Start the worker locally:
 
 ```powershell
-python manage.py check
-python manage.py makemigrations --check --dry-run
+python manage.py process_booking_notifications
+```
+
+Process pending notifications once:
+
+```powershell
+python manage.py process_booking_notifications --once
+```
+
+The worker supports notification states, retries and failure handling.
+
+Without email provider credentials, notifications are simulated.
+Real email delivery can be configured through SMTP or Resend.
+
+## Environment Variables
+
+The `.env.example` file contains the configuration template.
+
+| Variable | Description |
+| --- | --- |
+| SECRET_KEY | Django secret key |
+| DEBUG | Development or production mode |
+| DATABASE_URL | PostgreSQL connection URL |
+| ALLOWED_HOSTS | Allowed hostnames |
+| CSRF_TRUSTED_ORIGINS | Trusted origins |
+| MEDIA_ROOT | Optional media storage path |
+| SMTP_HOST | Optional email server |
+| SMTP_PORT | Optional SMTP port |
+| SMTP_USER | Optional SMTP username |
+| SMTP_PASSWORD | Optional SMTP password |
+| SMTP_USE_TLS | SMTP TLS setting |
+| SMTP_USE_SSL | SMTP SSL setting |
+| DEFAULT_FROM_EMAIL | Email sender |
+| RESEND_API_KEY | Optional email API credentials |
+| TRUST_PROXY_HTTPS | Trusted proxy HTTPS setting |
+| SEED_DEMO | Enable sample data loading |
+
+The local application runs with SQLite by default.
+Production uses PostgreSQL.
+
+Environment credentials must never be committed to GitHub.
+
+## Project Structure
+
+```text
+SoundMatch/
+├── accounts/
+├── artists/
+├── bookings/
+├── genres/
+├── reviews/
+├── sound_match/
+├── templates/
+├── static/
+├── media/
+├── manage.py
+├── requirements.txt
+├── render.yaml
+├── start_server.py
+└── README.md
+```
+
+## Database and Relationships
+
+The five main applications are Accounts, Artists, Bookings,
+Genres and Reviews.
+
+The main database models are:
+
+- AppUser
+- Artist
+- Booking
+- Genre
+- Review
+
+BookingNotification is an additional model used for asynchronous
+notification processing.
+
+The application implements one-to-many and many-to-many relationships,
+database constraints and ownership-based access.
+
+## Testing
+
+The project includes 37 automated tests covering authentication,
+permissions, CRUD operations, validation, bookings, favorites,
+reviews, REST API and asynchronous notification processing.
+
+Run the tests:
+
+```powershell
 python manage.py test
 ```
 
-The test suite covers authentication/roles, homepage and error pages, protected
-deletion, favorites, review ownership, private bookings, tampered fields,
-duplicate confirmations, API permissions and filters, queue creation,
-worker processing, simulated email and retry logic. External email requests
-are mocked in the tests. For production checks, use the actual production
-environment variables and run `python manage.py check --deploy`.
+Check the project configuration:
 
-## Project structure
-
-```
-accounts/       custom user, registration, roles, private profile
-artists/        artist CRUD, favorites, templates filters, REST API, demo seed
-bookings/       booking CRUD, status changes, queue, email backends and worker
-genres/         musical genres
-reviews/        review CRUD
-sound_match/    Django settings, root URL configuration, image view
-templates/      inherited templates, reusable partials and custom error pages
-static/         custom responsive styles
-media/          bundled example artist images
-render.yaml     cloud service and PostgreSQL declaration
-start_server.py deployment process supervisor
+```powershell
+python manage.py check
 ```
 
-## Requirements coverage
+Check for missing migrations:
 
-- Five Django applications with clearly distinct responsibilities.
-- Artist, Booking, Genre, Review and AppUser are the five core models;
-  BookingNotification adds a persistent job record. Artist genres and favorite
-  artists are separate many-to-many relations; bookings, reviews and artist
-  ownership supply many-to-one relations.
-- Registration, login, artist, booking creation, booking editing, booking status,
-  genre and review forms. The booking editing and status forms have disabled
-  artist selectors.
-- Class-based views, public/private functionality, three owner-managed CRUD
-  models, reusable templates, lists and details, API, background jobs and tests.
-- Deploy configuration and public repository workflow are included; a live
-  deployment must still be completed and verified by the project owner.
+```powershell
+python manage.py makemigrations --check --dry-run
+```
 
-Repository: <https://github.com/AlexandraKoykova/SoundMatch>
+## Deployment
+
+The application is deployed on Render.
+
+Live URL: https://soundmatch-e3i4.onrender.com/
+
+Production configuration includes:
+
+- PostgreSQL
+- Gunicorn
+- WhiteNoise
+- Environment variables
+- HTTPS
+- Automatic migrations
+- Static file collection
+- Background notification processing
+
+The `render.yaml` file defines the web service and PostgreSQL database.
+
+The free hosting instance may sleep after inactivity, so the first
+request may take longer. Free database availability is time-limited,
+and newly uploaded media files may not persist after redeployment.
+
+The homepage, artist catalog, registration page and REST API have
+been verified online. The complete booking workflow can be tested
+using the demonstration instructions above.
+
+## Disclaimer
+
+SoundMatch is an educational project. Artist profiles, images and
+booking prices are used as demonstration data and do not represent
+verified commercial offers.
+
+## Author
+
+Alexandra Koykova
+
+SoftUni – Django Advanced, 2026
