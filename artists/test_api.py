@@ -24,7 +24,7 @@ class ArtistAPITests(TestCase):
             stage_name='Unavailable Artist', bio='Singer', city='Plovdiv',
             booking_price=200, is_available=False,
         )
-        self.artist.genres.add(Genre.objects.create(name='Pop'))
+        self.artist.genres.add(Genre.objects.get_or_create(name='Pop')[0])
         self.artist.favorited_by.add(self.client_user)
 
     def test_public_list_returns_paginated_safe_fields(self):

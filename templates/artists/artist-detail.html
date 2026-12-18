@@ -85,7 +85,7 @@
 
             {% if artist.is_available %}
                 {% if perms.bookings.add_booking %}<a
-                    href="{% url 'bookings:booking_add' %}"
+                    href="{% url 'bookings:booking_add' %}?artist={{ artist.pk }}"
                     class="btn btn-primary"
                 >
                     Book This Artist

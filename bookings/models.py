@@ -51,11 +51,23 @@ class Booking(models.Model):
         auto_now_add=True,
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['artist', 'event_date'],
+                condition=models.Q(status='confirmed'),
+                name='unique_confirmed_artist_event_date',
+            ),
+        ]
+
     def clean(self):
         super().clean()
 
         if self.event_date and self.event_date < timezone.localdate():
             raise ValidationError('The event date cannot be in the past.')
+
+        if self._state.adding and self.artist_id and not self.artist.is_available:
+            raise ValidationError('This artist is currently unavailable for bookings.')
 
         if (
                 self.artist_id
@@ -69,9 +81,7 @@ class Booking(models.Model):
             ).exclude(pk=self.pk)
 
             if conflicting_bookings.exists():
-                raise ValidationError({
-                    'status': 'This artist is already booked for this date.'
-                })
+                raise ValidationError('This artist is already booked for this date.')
 
     def __str__(self):
         return f'{self.artist} - {self.event_date} ({self.status})'
@@ -90,6 +100,7 @@ class BookingNotification(models.Model):
         PENDING = 'pending', 'Pending'
         PROCESSING = 'processing', 'Processing'
         SENT = 'sent', 'Sent'
+        SIMULATED = 'simulated', 'Simulated (demo)'
         FAILED = 'failed', 'Failed'
 
     booking = models.OneToOneField(

@@ -1,4 +1,8 @@
+import re
+
 from django import forms
+from django.db.models import Q
+from artists.models import Artist
 from django.utils import timezone
 
 from .models import Booking
@@ -55,6 +59,18 @@ class BookingForm(forms.ModelForm):
             'event_date': 'Choose a future date.',
             'message': 'Optional details about your event.',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['artist'].queryset = Artist.objects.filter(
+            Q(is_available=True) | Q(pk=self.instance.artist_id)
+        ).order_by('stage_name')
+
+    def clean_client_phone(self):
+        phone = self.cleaned_data['client_phone']
+        if not re.fullmatch(r'[+0-9 ()-]+', phone) or not 6 <= sum(c.isdigit() for c in phone) <= 15:
+            raise forms.ValidationError('Enter a valid phone number with 6–15 digits.')
+        return phone
 
     def clean_event_date(self):
         event_date = self.cleaned_data['event_date']

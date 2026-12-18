@@ -59,3 +59,17 @@ class ArtistForm(forms.ModelForm):
                 'Booking price must be greater than zero.'
             )
         return price
+
+    def clean_profile_image(self):
+        image = self.cleaned_data.get('profile_image')
+        if image and hasattr(image, 'image'):
+            if image.size > 5 * 1024 * 1024:
+                raise forms.ValidationError('Please choose an image smaller than 5 MB.')
+            if image.image.format not in {'JPEG', 'PNG', 'GIF', 'WEBP'}:
+                raise forms.ValidationError('Choose a JPEG, PNG, GIF or WebP image.')
+            extensions = {'JPEG': {'.jpg', '.jpeg'}, 'PNG': {'.png'},
+                          'GIF': {'.gif'}, 'WEBP': {'.webp'}}
+            from pathlib import Path
+            if Path(image.name).suffix.lower() not in extensions[image.image.format]:
+                raise forms.ValidationError('The file extension must match the image format.')
+        return image

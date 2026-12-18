@@ -22,7 +22,7 @@ class ArtistListView(ListView):
     context_object_name = 'artists'
 
     def get_queryset(self):
-        queryset = Artist.objects.all()
+        queryset = Artist.objects.prefetch_related('genres')
 
         search = self.request.GET.get('search', '').strip()
         genre = self.request.GET.get('genre', '')
@@ -34,9 +34,13 @@ class ArtistListView(ListView):
             )
 
         if genre:
-            queryset = queryset.filter(
-                genres__pk=genre
-            )
+            try:
+                genre_id = int(genre)
+                if not 0 < genre_id <= 9223372036854775807:
+                    return queryset.none()
+            except ValueError:
+                return queryset.none()
+            queryset = queryset.filter(genres__pk=genre_id)
 
         if sort == 'price_asc':
             queryset = queryset.order_by('booking_price')

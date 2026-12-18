@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}My Account | SoundMatch{% endblock %}
+{% block content %}
+<section class="form-section">
+    <div class="form-card">
+        <h1>My account</h1>
+        <div class="booking-detail-grid">
+            <div class="booking-detail-item"><span>Username</span><strong>{{ user.username }}</strong></div>
+            <div class="booking-detail-item"><span>Email</span><strong>{{ user.email|default:"Not provided" }}</strong></div>
+            <div class="booking-detail-item"><span>City</span><strong>{{ user.city|default:"Not provided" }}</strong></div>
+            <div class="booking-detail-item"><span>Role</span><strong>{% for role in roles %}{{ role.name }}{% if not forloop.last %}, {% endif %}{% empty %}Member{% endfor %}</strong></div>
+        </div>
+        {% if artists %}
+            <h2>My artist profiles</h2>
+            <ul>{% for artist in artists %}<li><a href="{% url 'artists:artist_detail' artist.pk %}">{{ artist.stage_name }}</a></li>{% endfor %}</ul>
+        {% endif %}
+        {% if perms.artists.add_artist %}<a class="btn btn-primary" href="{% url 'artists:artist_add' %}">Add artist</a>{% endif %}
+        {% if perms.bookings.view_booking %}<a class="btn btn-secondary" href="{% url 'bookings:booking_list' %}">My bookings</a>{% endif %}
+        {% if perms.bookings.add_booking %}<a class="btn btn-secondary" href="{% url 'artists:favorites' %}">My favorites</a>{% endif %}
+    </div>
+</section>
+{% endblock %}

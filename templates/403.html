@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Access Denied | SoundMatch{% endblock %}
+{% block content %}
+<section class="error-page">
+    <h1>4<span>0</span>3</h1>
+    <h2>Access denied</h2>
+    <p>You do not have permission to access this page.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Back to Home</a>
+</section>
+{% endblock %}

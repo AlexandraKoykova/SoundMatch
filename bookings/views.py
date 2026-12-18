@@ -1,8 +1,9 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from artists.models import Artist
 from .models import Booking, BookingNotification
 from .forms import BookingForm, BookingUpdateForm, BookingStatusForm
 
@@ -30,6 +31,19 @@ class BookingCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView)
     template_name = 'bookings/booking-form.html'
     success_url = reverse_lazy('bookings:booking_list')
 
+    def get_initial(self):
+        initial = super().get_initial()
+        artist_id = self.request.GET.get('artist', '')
+        try:
+            artist_id = int(artist_id)
+            if 0 < artist_id <= 9223372036854775807:
+                artist = Artist.objects.filter(pk=artist_id, is_available=True).first()
+                if artist:
+                    initial['artist'] = artist.pk
+        except ValueError:
+            pass
+        return initial
+
     @transaction.atomic
     def form_valid(self, form):
         form.instance.client = self.request.user
@@ -45,6 +59,16 @@ class BookingUpdateView(BookingAccessMixin, UpdateView):
 
     def get_queryset(self):
         return super().get_queryset().filter(Q(client=self.request.user, status=Booking.StatusChoices.PENDING) | Q(artist__owner=self.request.user))
+
+    def form_valid(self, form):
+        try:
+            with transaction.atomic():
+                return super().form_valid(form)
+        except IntegrityError:
+            if form.instance.status != Booking.StatusChoices.CONFIRMED:
+                raise
+            form.add_error(None, 'This artist already has a confirmed booking on that date.')
+            return self.form_invalid(form)
 
     def get_form_class(self):
         if self.object.artist.owner_id == self.request.user.pk:

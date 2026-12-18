@@ -72,3 +72,28 @@ class BookingNotificationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Booking.objects.exists())
         self.assertFalse(BookingNotification.objects.exists())
+
+    @override_settings(MAILERS={'default': {'BACKEND': 'bookings.mailers.DemoEmailBackend'}})
+    def test_demo_worker_marks_simulated_not_sent(self):
+        job = self.queue_booking()
+        self.assertEqual(process_next_notification(), BookingNotification.Status.SIMULATED)
+        job.refresh_from_db()
+        self.assertIsNone(job.sent_at)
+
+
+class ResendTransportTests(TestCase):
+    @override_settings(
+        MAILERS={'default': {'BACKEND': 'bookings.mailers.ResendEmailBackend',
+                             'OPTIONS': {'api_key': 'test'}}},
+        DEFAULT_FROM_EMAIL='sender@example.com',
+    )
+    @patch('bookings.mailers.urlopen')
+    def test_https_transport(self, urlopen):
+        import json
+        from django.core.mail import EmailMessage
+        urlopen.return_value.__enter__.return_value.status = 200
+        self.assertEqual(EmailMessage('Subject', 'Body', to=['client@example.com']).send(), 1)
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://api.resend.com/emails')
+        self.assertEqual(request.get_header('Authorization'), 'Bearer test')
+        self.assertEqual(json.loads(request.data)['to'], ['client@example.com'])

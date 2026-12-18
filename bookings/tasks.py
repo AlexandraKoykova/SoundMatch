@@ -3,6 +3,7 @@
 import logging
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.mail import EmailMessage
 from django.db.models import F, Q
 from django.utils import timezone
@@ -73,5 +74,12 @@ def process_next_notification():
         )
         return next_status
 
-    active_claim.update(status=status.SENT, claimed_at=None, sent_at=timezone.now())
-    return status.SENT
+    backend = settings.MAILERS['default']['BACKEND']
+    simulated = backend in {
+        'django.core.mail.backends.console.EmailBackend',
+        'bookings.mailers.DemoEmailBackend',
+    }
+    result = status.SIMULATED if simulated else status.SENT
+    active_claim.update(status=result, claimed_at=None,
+                        sent_at=None if simulated else timezone.now())
+    return result
