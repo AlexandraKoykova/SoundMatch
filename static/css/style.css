@@ -1185,3 +1185,85 @@ main:has(.home-hero) {
     line-height: 1.7;
     margin-bottom: 30px;
 }
+/* LOGIN & REGISTER */
+
+.form-card:has(#id_username) {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 35px;
+    background: #15152b;
+    border: 1px solid #493061;
+    border-radius: 20px;
+    color-scheme: dark;
+}
+
+.form-card:has(#id_username) h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.form-card:has(#id_username) form p {
+    margin-bottom: 18px;
+}
+
+.form-card:has(#id_username) form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-card:has(#id_username) input:not([type="hidden"]),
+.form-card:has(#id_username) select {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    background: #0b0b17;
+    border: 1px solid #39334e;
+    border-radius: 10px;
+    color: white;
+    font: inherit;
+}
+
+.form-card:has(#id_username) input:focus,
+.form-card:has(#id_username) select:focus {
+    outline: none;
+    border-color: #a855f7;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+}
+
+.form-card:has(#id_username) .helptext,
+.form-card:has(#id_username) ul:not(.errorlist) {
+    display: block;
+    color: #a5a5bd;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+.form-card:has(#id_username) ul {
+    padding-left: 18px;
+    margin-bottom: 18px;
+}
+
+.form-card:has(#id_username) .errorlist {
+    color: #ff8cae;
+    font-size: 13px;
+}
+
+.form-card:has(#id_username) button[type="submit"] {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .form-card:has(#id_username) {
+        padding: 22px;
+    }
+}
